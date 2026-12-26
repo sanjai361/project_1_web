@@ -23,6 +23,12 @@ pipeline {
         stage('Build'){
             steps {
                 echo 'Building latest code'
+                sh 'docker build -t devops-week2-app:v1 .'
+            }
+        }
+        stage('Check Docker images') {
+            steps {
+                sh 'docker images'
             }
         }
     }
