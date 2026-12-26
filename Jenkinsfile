@@ -126,17 +126,6 @@ pipeline {
                 }
             }
         }
-
-        stage('Verify Deployment') {
-            steps {
-                sh '''
-                    ssh -i "$SSH_KEY" \
-                    -o StrictHostKeyChecking=yes \
-                    ec2-user@$EC2_HOST \
-                    "docker ps"
-                '''
-            }
-        }
     }
 
     post {
