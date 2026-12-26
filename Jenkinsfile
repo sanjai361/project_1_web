@@ -9,6 +9,10 @@ pipeline {
     environment {
         IMAGE_NAME = 'devops-week2-app'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
+        EC2_CREDENTIALS = 'ec2-ssh-key'
+        EC2_HOST = 'YOUR_EC2_PUBLIC_IP'
+        EC2_USER = 'ubuntu'
+        APP_PORT = '8000'
     }
 
     stages {
@@ -16,16 +20,13 @@ pipeline {
         stage('Pull Code from GitHub') {
             steps {
                 checkout scm
-
-                echo 'Successfully pulled latest GitHub code!'
+                echo 'GitHub code pulled successfully!'
             }
         }
 
         stage('Verify Code') {
             steps {
                 sh 'ls -la'
-
-                echo 'Verifying application files...'
             }
         }
 
@@ -35,10 +36,9 @@ pipeline {
                     env.IMAGE_TAG = "v${BUILD_NUMBER}"
                 }
 
-                echo "Building Docker image: ${IMAGE_NAME}:${IMAGE_TAG}"
-
                 sh '''
-                    docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    docker build \
+                    -t ${IMAGE_NAME}:${IMAGE_TAG} .
                 '''
             }
         }
@@ -49,16 +49,15 @@ pipeline {
             }
         }
 
-        stage('Push Image to Docker Hub') {
+        stage('Push to Docker Hub') {
             steps {
                 withCredentials([
                     usernamePassword(
-                        credentialsId: "${DOCKER_CREDENTIALS}",
+                        credentialsId: 'dockerhub-credentials',
                         usernameVariable: 'DOCKER_USER',
                         passwordVariable: 'DOCKER_PASS'
                     )
                 ]) {
-
                     sh '''
                         echo "$DOCKER_PASS" | docker login \
                         -u "$DOCKER_USER" --password-stdin
@@ -75,26 +74,72 @@ pipeline {
             }
         }
 
-        stage('Verify Docker Hub Image') {
+        stage('Deploy to AWS EC2') {
             steps {
-                echo "Successfully pushed Docker image!"
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    ),
+                    sshUserPrivateKey(
+                        credentialsId: 'ec2-ssh-key',
+                        keyFileVariable: 'SSH_KEY',
+                        usernameVariable: 'SSH_USER'
+                    )
+                ]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                        -o StrictHostKeyChecking=yes \
+                        $SSH_USER@$EC2_HOST \
+                        "docker pull $DOCKER_USER/$IMAGE_NAME:$IMAGE_TAG &&
+                         docker stop my-python-app || true"
+                    '''
 
-                echo "Image: ${IMAGE_NAME}:${IMAGE_TAG}"
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                        -o StrictHostKeyChecking=yes \
+                        $SSH_USER@$EC2_HOST \
+                        "docker rm my-python-app || true"
+                    '''
+
+                    sh '''
+                        ssh -i "$SSH_KEY" \
+                        -o StrictHostKeyChecking=yes \
+                        $SSH_USER@$EC2_HOST \
+                        "docker run -d \
+                         --name my-python-app \
+                         --restart unless-stopped \
+                         -p 80:8000 \
+                         $DOCKER_USER/$IMAGE_NAME:$IMAGE_TAG"
+                    '''
+                }
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    ssh -i "$SSH_KEY" \
+                    -o StrictHostKeyChecking=yes \
+                    ubuntu@$EC2_HOST \
+                    "docker ps"
+                '''
             }
         }
     }
 
     post {
         success {
-            echo 'CI/CD Pipeline completed successfully!'
+            echo 'Application successfully deployed to AWS EC2!'
         }
 
         failure {
-            echo 'CI/CD Pipeline failed. Check Console Output.'
+            echo 'Pipeline failed. Check Jenkins Console Output.'
         }
 
         always {
-            echo 'Jenkins Pipeline execution completed.'
+            echo 'CI/CD execution completed.'
         }
     }
 }
