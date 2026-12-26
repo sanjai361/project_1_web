@@ -89,9 +89,8 @@ pipeline {
                     )
                 ]) {
                     sh '''
-                    sh '''
-                # Login to Docker Hub on EC2
-                printf '%s' "$DOCKER_PASS" | \
+                     # Login to Docker Hub on EC2
+                     printf '%s' "$DOCKER_PASS" | \
                 ssh -i "$SSH_KEY" \
                 -o StrictHostKeyChecking=yes \
                 $SSH_USER@$EC2_HOST \
