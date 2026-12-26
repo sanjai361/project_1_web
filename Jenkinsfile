@@ -11,7 +11,7 @@ pipeline {
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
         EC2_CREDENTIALS = 'ec2-ssh-key'
         EC2_HOST = 'YOUR_EC2_PUBLIC_IP'
-        EC2_USER = 'ubuntu'
+        EC2_USER = 'ec2-user'
         APP_PORT = '8000'
     }
 
@@ -122,7 +122,7 @@ pipeline {
                 sh '''
                     ssh -i "$SSH_KEY" \
                     -o StrictHostKeyChecking=yes \
-                    ubuntu@$EC2_HOST \
+                    ec2-user@$EC2_HOST \
                     "docker ps"
                 '''
             }
