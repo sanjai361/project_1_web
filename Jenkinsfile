@@ -10,7 +10,7 @@ pipeline {
         IMAGE_NAME = 'devops-week2-app'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
         EC2_CREDENTIALS = 'ec2-ssh-key'
-        EC2_HOST = '3.110.218.248'
+        EC2_HOST = 'ec2-3-110-218-248.ap-south-1.compute.amazonaws.com'
         EC2_USER = 'ec2-user'
         APP_PORT = '8000'
     }
@@ -90,7 +90,7 @@ pipeline {
                 ]) {
                     sh '''
                         ssh -i "$SSH_KEY" \
-                        -o StrictHostKeyChecking=yes \
+                        -o StrictHostKeyChecking=no \
                         $SSH_USER@$EC2_HOST \
                         "docker pull $DOCKER_USER/$IMAGE_NAME:$IMAGE_TAG &&
                          docker stop my-python-app || true"
@@ -98,14 +98,14 @@ pipeline {
 
                     sh '''
                         ssh -i "$SSH_KEY" \
-                        -o StrictHostKeyChecking=yes \
+                        -o StrictHostKeyChecking=no \
                         $SSH_USER@$EC2_HOST \
                         "docker rm my-python-app || true"
                     '''
 
                     sh '''
                         ssh -i "$SSH_KEY" \
-                        -o StrictHostKeyChecking=yes \
+                        -o StrictHostKeyChecking=no \
                         $SSH_USER@$EC2_HOST \
                         "docker run -d \
                          --name my-python-app \
