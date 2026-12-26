@@ -9,8 +9,8 @@ pipeline {
     stages {
         stage('Pull Code from GitHub') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/sanjai361/project_1_web'
+                checkout scm
+                echo 'Code successfully pulled from GitHub!'
             }
         }
 
