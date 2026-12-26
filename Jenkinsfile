@@ -89,8 +89,19 @@ pipeline {
                     )
                 ]) {
                     sh '''
+                    sh '''
+                # Login to Docker Hub on EC2
+                printf '%s' "$DOCKER_PASS" | \
+                ssh -i "$SSH_KEY" \
+                -o StrictHostKeyChecking=yes \
+                $SSH_USER@$EC2_HOST \
+                "docker login -u '$DOCKER_USER' --password-stdin"
+                '''
+
+
+                    sh '''
                         ssh -i "$SSH_KEY" \
-                        -o StrictHostKeyChecking=no \
+                        -o StrictHostKeyChecking=yes \
                         $SSH_USER@$EC2_HOST \
                         "docker pull $DOCKER_USER/$IMAGE_NAME:$IMAGE_TAG &&
                          docker stop my-python-app || true"
@@ -98,14 +109,14 @@ pipeline {
 
                     sh '''
                         ssh -i "$SSH_KEY" \
-                        -o StrictHostKeyChecking=no \
+                        -o StrictHostKeyChecking=yes \
                         $SSH_USER@$EC2_HOST \
                         "docker rm my-python-app || true"
                     '''
 
                     sh '''
                         ssh -i "$SSH_KEY" \
-                        -o StrictHostKeyChecking=no \
+                        -o StrictHostKeyChecking=yes \
                         $SSH_USER@$EC2_HOST \
                         "docker run -d \
                          --name my-python-app \
