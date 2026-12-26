@@ -10,7 +10,7 @@ pipeline {
         IMAGE_NAME = 'devops-week2-app'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
         EC2_CREDENTIALS = 'ec2-ssh-key'
-        EC2_HOST = 'YOUR_EC2_PUBLIC_IP'
+        EC2_HOST = '3.110.218.248'
         EC2_USER = 'ec2-user'
         APP_PORT = '8000'
     }
