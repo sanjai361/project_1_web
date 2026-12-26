@@ -25,7 +25,7 @@ def home():
       <body>
         <main>
           <h1>It works! Well 🚀</h1>
-          <p>Your Nginx web server is forwarding requests to the application server. This is Laptop VM</p>
+          <p>The CI/CD Integration was woring as expected</p>
           <p>Project: <strong>Production-Ready Web Hosting Infrastructure</strong></p>
           <p>Try the health endpoint: <code>/health</code></p>
           <p>Try the status endpoint: <code>/api/status</code></p>
