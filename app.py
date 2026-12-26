@@ -24,7 +24,7 @@ def home():
       </head>
       <body>
         <main>
-          <h1>It works! 🚀</h1>
+          <h1>It works! Well 🚀</h1>
           <p>Your Nginx web server is forwarding requests to the application server. This is Laptop VM</p>
           <p>Project: <strong>Production-Ready Web Hosting Infrastructure</strong></p>
           <p>Try the health endpoint: <code>/health</code></p>
