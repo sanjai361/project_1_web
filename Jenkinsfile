@@ -136,8 +136,17 @@ pipeline {
             )
         ]) {
             sh '''
+            
                 export AWS_DEFAULT_REGION=ap-south-1
-                aws sts get-caller-identity
+
+                aws lambda invoke \
+                    --function-name devops-ec2-health-check \
+                    --payload '{}' \
+                    --cli-binary-format raw-in-base64-out \
+                    lambda-response.json
+
+                cat lambda-response.json
+            
             '''
         }
     }
