@@ -139,11 +139,10 @@ pipeline {
             
                 export AWS_DEFAULT_REGION=ap-south-1
 
-                aws lambda invoke \
-                    --function-name devops-ec2-health-check \
-                    --payload '{}' \
-                    --cli-binary-format raw-in-base64-out \
-                    lambda-response.json
+               aws lambda invoke \
+               --function-name devops-ec2-health-check \
+               --payload '{}' \
+               lambda-response.json
 
                 cat lambda-response.json
             
