@@ -92,7 +92,7 @@ pipeline {
                      # Login to Docker Hub on EC2
                      printf '%s' "$DOCKER_PASS" | \
                 ssh -i "$SSH_KEY" \
-                -o StrictHostKeyChecking=yes \
+                -o StrictHostKeyChecking=no \
                 $SSH_USER@$EC2_HOST \
                 "docker login -u '$DOCKER_USER' --password-stdin"
                 '''
